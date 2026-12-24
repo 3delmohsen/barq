@@ -18,6 +18,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-46577a" alt="License: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/Windows-11%20x64-46577a" alt="Windows 11, 64 bit">
 </p>
+
 ![Barq's window with three files downloading at the same time](docs/images/en-window.png)
 
 Barq (برق, Arabic for *lightning*) fetches a file over several connections, continues it after an interruption, and takes downloads, videos and torrents from your browser. It speaks Arabic and English, has a light and a dark look, and shows no ads.

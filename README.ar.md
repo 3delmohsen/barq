@@ -18,6 +18,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-46577a" alt="الرخصة: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/Windows-11%20x64-46577a" alt="ويندوز 11، 64 بت">
 </p>
+
 ![نافذة برق وفيها ثلاثة ملفات تُنزَّل في الوقت نفسه](docs/images/ar-window.png)
 
 <div dir="rtl">
