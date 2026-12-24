@@ -39,7 +39,8 @@ jobs:
           $bad = gofmt -l app.go browser_windows.go debug_dev.go debug_release.go main.go network.go publish.go publish_test.go update.go cmd internal
           if ($bad) { "not formatted with gofmt:"; $bad; exit 1 }
           go vet ./...
+      # One package after the other: some of them measure speeds.
       - name: Tests
-        run: go test ./...
+        run: go test -p 1 ./...
       - name: The release builds
         run: go build -tags production -trimpath -ldflags="-w -s -H windowsgui" -o Barq.exe .

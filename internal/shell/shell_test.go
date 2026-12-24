@@ -198,7 +198,11 @@ func TestWindowsStartsIt(t *testing.T) {
 	if err := a.Set(true); err != nil {
 		t.Fatal(err)
 	}
-	dir := t.TempDir()
+	// Windows starts it with the long name, and TEMP may hold a short one.
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	file := filepath.Join(dir, "a b & ملف.torrent")
 	if err := os.WriteFile(file, []byte("x"), 0o600); err != nil {
 		t.Fatal(err)

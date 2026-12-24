@@ -175,7 +175,7 @@ func TestContinue(t *testing.T) {
 	}
 	at := time.Now()
 	stop()
-	if err := <-done; !errors.Is(err, context.Canceled) || time.Since(at) > 3*time.Second {
+	if err := <-done; !errors.Is(err, context.Canceled) || time.Since(at) > 8*time.Second { // a busy computer takes 3
 		t.Fatalf("%v after %v", err, time.Since(at))
 	}
 	e.Close()
