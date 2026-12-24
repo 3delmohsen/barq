@@ -98,8 +98,15 @@ try {
         $info = [IO.File]::ReadAllText("$dir\update.json") | ConvertFrom-Json
         $data = $info.data | ConvertFrom-Json
         $notes = [regex]::Match([IO.File]::ReadAllText("$root\CHANGELOG.md"), "(?ms)^## $([regex]::Escape($data.version))\b[^\n]*\n(.*?)(?=^## |^Below is |\z)").Groups[1].Value.Trim()
-        [IO.File]::WriteAllText($temp, "<div dir=""rtl"">`n`n$($data.notes.ar)`n`n</div>`n`n$notes`n`n**Windows 11, 64 bit:** download ``$($data.file)``, unpack it somewhere permanent and open ``Barq.exe``. Barq reads ``update.json`` by itself, you don't need it.`n`nSHA-256 of ``$($data.file)``: ``$($data.sha256)```n", $utf8)
-        & $gh release create "v$($data.version)" "$dir\$($data.file)" "$dir\update.json" --repo $repo --target main --title "Barq $($data.version)" --notes-file $temp --latest
+        $at = "https://github.com/$repo/releases/download/v$($data.version)"
+        $sum = (Get-FileHash "$dir\Barq-Setup.exe").Hash.ToLower()
+        $how = @(
+            "**Windows 11, 64 bit:** download [Barq-Setup.exe]($at/Barq-Setup.exe) and open it."
+            "To use Barq without installing it, unpack [$($data.file)]($at/$($data.file)) somewhere permanent and open ``Barq.exe`` there. ``update.json`` is for Barq itself."
+            "| SHA-256 | |`n|---|---|`n| ``Barq-Setup.exe`` | ``$sum`` |`n| ``$($data.file)`` | ``$($data.sha256)`` |"
+        ) -join "`n`n"
+        [IO.File]::WriteAllText($temp, "<div dir=""rtl"">`n`n$($data.notes.ar)`n`n</div>`n`n$notes`n`n$how`n", $utf8)
+        & $gh release create "v$($data.version)" "$dir\Barq-Setup.exe" "$dir\$($data.file)" "$dir\update.json" --repo $repo --target main --title "Barq $($data.version)" --notes-file $temp --latest
         if ($LASTEXITCODE) { throw 'the version could not be published' }
     }
 } finally { Remove-Item $temp -ErrorAction SilentlyContinue }

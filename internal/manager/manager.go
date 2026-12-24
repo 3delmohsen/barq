@@ -371,6 +371,9 @@ func (m *Manager) changed(it *Item) {
 	m.unsaved = true
 }
 
+// closeWait is how long Close gives the downloads to stop.
+var closeWait = 10 * time.Second
+
 // Close stops everything; unfinished downloads continue at the next start.
 func (m *Manager) Close() {
 	m.mu.Lock()
@@ -395,12 +398,16 @@ func (m *Manager) Close() {
 	}
 	m.mu.Unlock()
 	close(m.stop)
-	m.loops.Wait()
-	deadline := time.After(10 * time.Second)
-	for _, d := range wait {
+	loops := make(chan struct{})
+	go func() { m.loops.Wait(); close(loops) }()
+	// One of them may be telling the window something while the window waits
+	// for this to end. What there is gets saved in any case.
+	late, stop := context.WithTimeout(context.Background(), closeWait)
+	defer stop()
+	for _, d := range append(wait, loops) {
 		select {
 		case <-d:
-		case <-deadline:
+		case <-late.Done():
 		}
 	}
 	for _, t := range bin {

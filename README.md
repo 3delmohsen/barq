@@ -7,7 +7,7 @@
 
 <p align="center">
   A fast, free download manager for Windows.<br>
-  <a href="https://github.com/3delmohsen/barq/releases/latest/download/Barq-windows-x64.zip"><b>Download</b></a> &nbsp;
+  <a href="https://github.com/3delmohsen/barq/releases/latest/download/Barq-Setup.exe"><b>Download</b></a> &nbsp;
   <a href="https://3delmohsen.github.io/barq/en.html">Website</a> &nbsp;
   <a href="README.ar.md">العربية</a>
 </p>
@@ -49,9 +49,11 @@ If one connection already fills your line, there is nothing to gain. On a line f
 
 ## Install
 
-1. Download [Barq-windows-x64.zip](https://github.com/3delmohsen/barq/releases/latest/download/Barq-windows-x64.zip) and unpack it somewhere permanent. Barq runs from its folder.
-2. Open `Barq.exe`. It isn't signed with a paid certificate, so Windows may warn you the first time: choose **More info**, then **Run anyway**.
+1. Download [Barq-Setup.exe](https://github.com/3delmohsen/barq/releases/latest/download/Barq-Setup.exe) and open it. It isn't signed with a paid certificate, so Windows may warn you: choose **More info**, then **Run anyway**. It installs for your account only and needs no administrator.
+2. Open Barq from the Start menu.
 3. In Barq's settings, the **Browser** page shows how to connect Chrome or Edge.
+
+To use Barq without installing it, unpack [Barq-windows-x64.zip](https://github.com/3delmohsen/barq/releases/latest/download/Barq-windows-x64.zip) somewhere permanent and open `Barq.exe` there.
 
 It is made and tested on Windows 11, 64 bit. Two things are optional and have to be on your PC already: [ffmpeg](https://ffmpeg.org), which joins videos that come with separate sound (most high qualities), and [Node.js](https://nodejs.org) or [Deno](https://deno.com), without which YouTube offers fewer qualities.
 

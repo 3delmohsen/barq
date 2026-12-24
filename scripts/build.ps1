@@ -1,4 +1,5 @@
-# Builds the release into dist\Barq and packs dist\Barq-<version>.zip
+# Builds the release into dist\Barq, and makes dist\Barq-Setup.exe and
+# dist\Barq-<version>.zip out of it
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 . "$PSScriptRoot\env.ps1"
@@ -44,6 +45,11 @@ try {
     # Up to 0.4.0 yt-dlp was a single file here. A Barq of that time which is still open needs it.
     $single = "$out\yt-dlp.exe"
     if ((Test-Path $single) -and -not (Test-Path "$out\*.exe~")) { Remove-Item -LiteralPath $single }
+    # What an update adds next to Barq.exe has to be known to the uninstaller.
+    $known = [IO.File]::ReadAllText("$root\setup_windows.go")
+    foreach ($f in Get-ChildItem $out -Force | Where-Object { $_.Name -notlike '*~' -and $_.Name -notlike '.barq-*' -and $_.FullName -ne $single }) {
+        if (-not $known.Contains("""$($f.Name)""")) { throw "$($f.Name) is missing in the list 'packed' in setup_windows.go" }
+    }
     $pack = "$root\dist\Barq-$version.zip"
     if (Test-Path $pack) { Remove-Item $pack }
     $zip = [IO.Compression.ZipFile]::Open($pack, 'Create')
@@ -52,5 +58,11 @@ try {
             [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $f.FullName, 'Barq/' + $f.FullName.Substring($out.Length + 1).Replace('\', '/'), 'Optimal')
         }
     } finally { $zip.Dispose() }
-    Get-Item "$out\Barq.exe", "$root\dist\Barq-$version.zip" | Select-Object Name, Length
+    $setup = "$root\dist\Barq-Setup.exe"
+    if (Test-Path $setup) { Remove-Item $setup }
+    $inno = Get-ChildItem "$tools\inno\7*\ISCC.exe" -ErrorAction SilentlyContinue | Sort-Object { $_.VersionInfo.FileVersionRaw } | Select-Object -Last 1
+    if ($inno) {
+        & $inno.FullName /Q "/DVersion=$version" "/DPage=$page" "$PSScriptRoot\installer.iss" ; Test-Exit
+    } else { Write-Host "no Barq-Setup.exe: Inno Setup 7 is not in $tools\inno" }
+    Get-Item "$out\Barq.exe", $pack, "$root\dist\Barq-Setup*.exe" | Select-Object Name, Length
 } finally { Pop-Location }

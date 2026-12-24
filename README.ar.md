@@ -7,7 +7,7 @@
 
 <p align="center" dir="rtl">
   مدير تنزيلات سريع ومجاني لويندوز.<br>
-  <a href="https://github.com/3delmohsen/barq/releases/latest/download/Barq-windows-x64.zip"><b>تنزيل</b></a> &nbsp;
+  <a href="https://github.com/3delmohsen/barq/releases/latest/download/Barq-Setup.exe"><b>تنزيل</b></a> &nbsp;
   <a href="https://3delmohsen.github.io/barq/">الموقع</a> &nbsp;
   <a href="README.md">English</a>
 </p>
@@ -49,11 +49,13 @@
 
 إذا كان اتصال واحد يملأ خطك، فلا مكسب. وعلى خط أسرع كثيرًا من 1 جيجابت قد يسبق الاتصال الواحد.
 
-## التركيب
+## التثبيت
 
-1. نزّل [Barq-windows-x64.zip](https://github.com/3delmohsen/barq/releases/latest/download/Barq-windows-x64.zip) وفُكّه في مكان ثابت. برق يعمل من مجلده.
-2. افتح `Barq.exe`. البرنامج بلا شهادة توقيع مدفوعة، فقد يحذرك ويندوز أول مرة: اختر **More info** ثم **Run anyway**.
+1. نزّل [Barq-Setup.exe](https://github.com/3delmohsen/barq/releases/latest/download/Barq-Setup.exe) وافتحه. البرنامج بلا شهادة توقيع مدفوعة، فقد يحذرك ويندوز: اختر **More info** ثم **Run anyway**. يُثبَّت لحسابك وحده، ولا يطلب صلاحيات المدير.
+2. افتح برق من قائمة ابدأ.
 3. من إعدادات برق، صفحة **المتصفح** فيها خطوات ربط كروم أو إيدج.
+
+ولاستخدام برق بلا تثبيت، فُكّ [Barq-windows-x64.zip](https://github.com/3delmohsen/barq/releases/latest/download/Barq-windows-x64.zip) في مكان ثابت، وافتح `Barq.exe` من هناك.
 
 صُنع واختُبر على ويندوز 11، نسخة 64 بت. وهناك شيئان اختياريان يجب أن يكونا على جهازك: [ffmpeg](https://ffmpeg.org) لدمج الفيديو الذي يصل صوته منفصلًا (أغلب الجودات العالية)، و[Node.js](https://nodejs.org) أو [Deno](https://deno.com)، وبدونهما يعرض يوتيوب جودات أقل.
 

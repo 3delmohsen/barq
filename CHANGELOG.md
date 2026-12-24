@@ -2,6 +2,14 @@
 
 The newest version is on top. In Barq, the new things of a version are also shown before you install it.
 
+## 0.7.0, 24 December 2026
+
+- `Barq-Setup.exe` installs Barq, in Arabic or English and without an administrator. It puts Barq into the Start menu and into Windows' list of installed programs. The ZIP file is still there for those who don't want to install anything.
+- Removing Barq in Windows' settings also takes back what it told Windows and the browsers. You choose whether your list and settings stay.
+- If Barq is open during the setup, it closes by itself, and its downloads go on with the next start.
+- Fixed: "Start with Windows" went on starting the old copy after Barq had moved to another folder.
+- Fixed: quitting could take more than ten seconds if a download finished at that very moment.
+
 ## 0.6.0, 24 December 2026
 
 The first public version.

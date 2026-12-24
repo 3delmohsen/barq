@@ -446,6 +446,33 @@ func TestFileInUse(t *testing.T) {
 	}
 }
 
+// TestStepAside: the setup replaces a helper that a browser keeps running.
+func TestStepAside(t *testing.T) {
+	app := t.TempDir()
+	p := filepath.Join(app, "barq-host.exe")
+	if err := StepAside(app, "barq-host.exe"); err != nil {
+		t.Fatal("nothing was there:", err)
+	}
+	if err := os.WriteFile(p, []byte("old"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := StepAside(app, "barq-host.exe"); err != nil || !exists(p) || exists(filepath.Join(app, oldDir)) {
+		t.Fatal("moved without need", err)
+	}
+	name, _ := windows.UTF16PtrFromString(p)
+	h, err := windows.CreateFile(name, windows.GENERIC_READ, windows.FILE_SHARE_READ|windows.FILE_SHARE_DELETE, nil, windows.OPEN_EXISTING, 0, 0) // as a program that runs
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := StepAside(app, "barq-host.exe"); err != nil || exists(p) {
+		t.Fatal("still in the way", err)
+	}
+	_ = windows.CloseHandle(h)
+	if err := Recover(app); err != nil || exists(filepath.Join(app, oldDir)) {
+		t.Fatal("not tidied up", err)
+	}
+}
+
 func TestLock(t *testing.T) {
 	app := t.TempDir()
 	if Busy(app) {

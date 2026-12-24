@@ -19,7 +19,7 @@ import (
 	"barq/internal/update"
 )
 
-const version = "0.6.0"
+const version = "0.7.0"
 
 //go:embed all:frontend/dist
 var assets embed.FS
@@ -28,7 +28,7 @@ var assets embed.FS
 var icon []byte
 
 func main() {
-	if !settleUpdate(os.Args[1:]) {
+	if setupWork(os.Args[1:]) || !settleUpdate(os.Args[1:]) {
 		return
 	}
 	dir, err := ipc.DataDir()
@@ -79,6 +79,7 @@ func main() {
 	if a.m, err = manager.New(dir, a.push); err != nil {
 		log.Fatal(err)
 	}
+	a.settleIn(os.Args[1:])
 	base, key, local := updateSource()
 	a.up.from = update.Source{Base: base, Key: key, Client: a.m.Client(), Agent: "Barq/" + version, Local: local}
 	here, _ := os.Getwd()
@@ -136,7 +137,7 @@ func (a *App) makeTray() {
 	menu.Add(t("إيقاف الكل مؤقتًا", "Pause all")).OnClick(func(*application.Context) { a.PauseAll() })
 	menu.Add(t("استكمال الكل", "Resume all")).OnClick(func(*application.Context) { a.ResumeAll() })
 	menu.AddSeparator()
-	menu.Add(t("خروج", "Quit")).OnClick(func(*application.Context) { a.app.Quit() })
+	menu.Add(t("خروج", "Quit")).OnClick(func(*application.Context) { a.Quit() })
 	tray.SetMenu(menu)
 	tray.OnClick(a.ShowMain)
 	tray.OnRightClick(func() { tray.OpenMenu() })

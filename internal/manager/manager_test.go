@@ -129,6 +129,53 @@ func TestSurvivesRestartAndKeepsSecrets(t *testing.T) {
 	}
 }
 
+// The window may be waiting for Close while the news about a download waits
+// for the window.
+func TestCloseEndsWhenNobodyListens(t *testing.T) {
+	old := closeWait
+	closeWait = 300 * time.Millisecond
+	defer func() { closeWait = old }()
+	s := testsrv.New(testsrv.Options{Data: testsrv.Data(24*mb, 3), ConnRate: mb})
+	defer s.Close()
+	dir, stuck := t.TempDir(), make(chan struct{})
+	defer time.Sleep(300 * time.Millisecond) // it still writes its last lines
+	defer close(stuck)
+	var busy, waiting atomic.Bool
+	m, err := New(dir, func(Event) {
+		if busy.Load() {
+			waiting.Store(true)
+			<-stuck
+		}
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	set := m.Settings()
+	set.Dir, set.Proxy.Mode = dir, "none"
+	if err := m.SetSettings(set); err != nil {
+		t.Fatal(err)
+	}
+	id := add(t, m, AddRequest{URL: s.URL + "/a.zip"})
+	wait(t, m, id, func(v View) bool { return v.Bytes > mb })
+	busy.Store(true)
+	for i := 0; !waiting.Load(); i++ {
+		if i > 500 {
+			t.Fatal("no news about a running download")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	ended := make(chan struct{})
+	go func() { m.Close(); close(ended) }()
+	select {
+	case <-ended:
+	case <-time.After(5 * time.Second):
+		t.Fatal("Close waits for ever")
+	}
+	raw, _ := os.ReadFile(filepath.Join(dir, "barq.json"))
+	if !bytes.Contains(raw, []byte(id)) {
+		t.Fatal("the list was not saved")
+	}
+}
 func TestPauseResumeRemoveUndo(t *testing.T) {
 	t.Parallel()
 	d := testsrv.Data(16*mb, 3)

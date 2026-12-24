@@ -1,4 +1,8 @@
 {
+  "0.7.0": {
+    "ar": "برق له الآن برنامج تثبيت مثل باقي البرامج: تجده في قائمة ابدأ، وتزيله من إعدادات ويندوز. نسختك تُحدَّث في مكانها، ولا تحتاج إلى تثبيتها من جديد.",
+    "en": "Barq now has a setup like other programs: you find it in the Start menu and remove it in Windows' settings. Your copy is updated where it is, you don't have to install it again."
+  },
   "0.6.0": {
     "ar": "شكل جديد لبرق: لوجو واسم مرسومان، في البرنامج وإضافة المتصفح وصفحة الموبايل. وصفحة «عن برق» فيها روابط الكود والإبلاغ عن المشاكل.",
     "en": "A new look: Barq has its own drawn logo and name, in the program, the browser extension and on the phone. About Barq now links to the source code and to where you can report a problem."

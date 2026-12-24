@@ -214,6 +214,32 @@ func Recover(app string) error {
 	return errors.Join(os.RemoveAll(old), os.RemoveAll(fresh))
 }
 
+// StepAside makes way for a new version of a file that is running and so cannot
+// be written to. One of the next starts removes the old one.
+func StepAside(app, name string) error {
+	if exists(filepath.Join(app, newDir, program)) {
+		_ = Recover(app) // an update broke off here
+	}
+	p := filepath.Join(app, name)
+	f, err := os.OpenFile(p, os.O_WRONLY, 0)
+	if err == nil {
+		return f.Close()
+	}
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	old := filepath.Join(app, oldDir)
+	if err := os.MkdirAll(old, 0o755); err != nil {
+		return err
+	}
+	return os.Rename(p, filepath.Join(old, name+"."+strconv.FormatInt(time.Now().UnixNano(), 36)))
+}
+
+// Sweep removes what updates have left in the program's folder.
+func Sweep(app string) error {
+	return errors.Join(remove(filepath.Join(app, newDir)), remove(filepath.Join(app, oldDir)))
+}
+
 // lock is held while files are exchanged. Windows gives it back by itself when
 // the program that holds it ends, however it ends.
 func lock(app string) (windows.Handle, error) {

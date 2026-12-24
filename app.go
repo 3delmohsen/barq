@@ -52,6 +52,9 @@ type App struct {
 	stopGrab context.CancelFunc
 	phoneMu  sync.Mutex
 	phone    *remote.Server
+
+	ending atomic.Bool // no more news for the windows
+	ended  sync.Once
 }
 
 // message is everything pushed to the windows, on one channel.
@@ -97,6 +100,9 @@ func (a *App) emit(m message) { a.app.Event.Emit("barq", m) }
 
 // push receives events from the manager.
 func (a *App) push(e manager.Event) {
+	if a.ending.Load() {
+		return
+	}
 	if e.Progress != nil || e.Items != nil {
 		var sum float64
 		for _, p := range e.Progress {
@@ -128,16 +134,33 @@ func (a *App) push(e manager.Event) {
 	}()
 }
 
+// shutdown puts the downloads away. Whoever comes second waits for the first.
 func (a *App) shutdown() {
 	if a.m == nil {
 		return
 	}
-	a.phoneMu.Lock()
-	if a.phone != nil {
-		a.phone.Close()
-	}
-	a.phoneMu.Unlock()
-	a.m.Close()
+	a.ending.Store(true)
+	a.ended.Do(func() {
+		a.phoneMu.Lock()
+		if a.phone != nil {
+			a.phone.Close()
+		}
+		a.phoneMu.Unlock()
+		a.m.Close()
+	})
+}
+
+// Quit ends the program. The downloads are put away before the thread of the
+// windows is asked to end: they may need it themselves, to report that one of
+// them has just finished.
+func (a *App) Quit() {
+	go func() {
+		a.shutdown()
+		// Everything is saved now, so windows that don't manage to close may
+		// not keep the program alive either.
+		time.AfterFunc(5*time.Second, func() { os.Exit(0) })
+		a.app.Quit()
+	}()
 }
 
 // oops gives the UI "code|details" so that it can show a translated message.
@@ -464,7 +487,6 @@ func (a *App) Paste() string {
 func (a *App) Minimise()       { a.main.Minimise() }
 func (a *App) ToggleMaximise() { a.main.ToggleMaximise() }
 func (a *App) CloseWindow()    { a.main.Hide() }
-func (a *App) Quit()           { a.app.Quit() }
 
 func (a *App) ShowMain() {
 	if a.main.IsMinimised() {
@@ -637,6 +659,8 @@ func (a *App) fromBrowser(raw json.RawMessage) any {
 		}
 	case "show":
 		a.ShowMain()
+	case "quit": // the setup is about to replace the program
+		a.quitSoon()
 	case "many":
 		if len(b.Links) == 0 {
 			return no(errors.New("no links"))

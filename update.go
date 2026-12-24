@@ -150,7 +150,7 @@ func (a *App) InstallUpdate() {
 	go func() {
 		err := a.installUpdate(*r)
 		if err == nil {
-			a.app.Quit()
+			a.Quit()
 			return
 		}
 		log.Printf("update: %v", err)

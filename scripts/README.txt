@@ -1,8 +1,9 @@
-﻿برق - مدير تنزيلات لويندوز (0.6.0)
+﻿برق - مدير تنزيلات لويندوز (0.7.0)
 English below
 
 التشغيل
-1. فُكّ المجلد في مكان ثابت، وافتح Barq.exe من مستكشف الملفات.
+1. إن ثبّتّه بملف Barq-Setup.exe، فستجده في قائمة ابدأ.
+   وإن نزّلت ملف ZIP، فُكّه في مكان ثابت، وافتح Barq.exe من مستكشف الملفات.
 2. البرنامج بلا شهادة توقيع مدفوعة، فقد يحذرك ويندوز أول مرة.
    اختر More info ثم Run anyway.
 
@@ -40,6 +41,8 @@ English below
 إضافته قد تأخذ التنزيل قبل برق. عطّلها في المتصفح الذي تستخدم فيه برق.
 
 الإزالة
+إن ثبّتّه بملف Barq-Setup.exe: إعدادات ويندوز > التطبيقات > Barq > إلغاء التثبيت. ثم احذف الإضافة من المتصفح.
+وإن كان من ملف ZIP:
 1. أوقف من الإعدادات "التشغيل مع بدء ويندوز" و"فتح التورنت ببرق" إن كانا مفعّلين.
 2. أغلق برق من أيقونته بجوار الساعة، واحذف الإضافة من المتصفح.
 3. احذف هذا المجلد، والمجلد %LOCALAPPDATA%\Barq
@@ -47,10 +50,11 @@ English below
 نزّل فقط ما يحق لك تنزيله. برق لا ينزّل الفيديو المحمي (DRM) ولا البث المباشر.
 
 
-Barq - a download manager for Windows (0.6.0)
+Barq - a download manager for Windows (0.7.0)
 
 Start
-1. Unpack this folder somewhere permanent and open Barq.exe.
+1. If you installed it with Barq-Setup.exe, it is in the Start menu.
+   If you have the ZIP file, unpack it somewhere permanent and open Barq.exe.
 2. Barq has no paid signing certificate, so Windows may warn you the first time.
    Choose More info, then Run anyway.
 
@@ -83,6 +87,8 @@ Phone
 Barq's settings > Phone, then scan the code. Use it on your home network only: the connection isn't encrypted.
 
 Remove
+If you installed it with Barq-Setup.exe: Windows' settings > Apps > Barq > Uninstall. Then remove the extension from the browser.
+If you have the ZIP file:
 1. In the settings turn off "Start with Windows" and "Open torrents with Barq" if they are on.
 2. Quit Barq from its icon next to the clock and remove the extension from the browser.
 3. Delete this folder and the folder %LOCALAPPDATA%\Barq

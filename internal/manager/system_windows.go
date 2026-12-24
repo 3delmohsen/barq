@@ -123,6 +123,22 @@ func setAutostart(on bool) error {
 	return k.SetStringValue("Barq", `"`+exe+`" --hidden`)
 }
 
+// Autostart lets Windows start this program, wherever it lies now.
+func Autostart(on bool) error { return setAutostart(on) }
+
+// ForgetAutostart does nothing if Windows starts another copy of the program.
+func ForgetAutostart(exe string) error {
+	k, err := registry.OpenKey(registry.CURRENT_USER, runKey, registry.QUERY_VALUE)
+	if err != nil {
+		return nil
+	}
+	defer k.Close()
+	if s, _, _ := k.GetStringValue("Barq"); !strings.HasPrefix(strings.ToLower(s), strings.ToLower(`"`+exe+`"`)) {
+		return nil
+	}
+	return setAutostart(false)
+}
+
 // PowerOff performs the action chosen for the end of the queue.
 func PowerOff(action string) error {
 	switch action {

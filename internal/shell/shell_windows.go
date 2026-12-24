@@ -52,6 +52,12 @@ func (a App) free(what string) bool {
 	return err != nil
 }
 
+// Registered reports whether what is registered under our name starts this
+// very program, and not another copy of it.
+func (a App) Registered() bool {
+	return a.Root != "" && strings.HasPrefix(strings.ToLower(a.read(`\Classes\`+torrentID+command)), strings.ToLower(`"`+a.Exe+`" `))
+}
+
 // Set registers the program for magnet links and .torrent files, or removes
 // that. What belongs to another program is never touched: if one is already
 // chosen, the user picks Barq in the settings of Windows.

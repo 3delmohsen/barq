@@ -1,6 +1,6 @@
 // mkicon draws the mark and writes everything that is made from it: the .ico,
-// the extension's PNGs, the SVGs in brand and the Windows resources linked into
-// Barq.exe.
+// the PNGs of the extension and the setup, the SVGs in brand and the Windows
+// resources linked into Barq.exe.
 // Run it from the project folder: go run ./cmd/mkicon
 package main
 
@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	imagedraw "image/draw"
 	"image/png"
 	"log"
 	"math"
@@ -128,6 +129,39 @@ var (
 func (c rgb) String() string { return fmt.Sprintf("#%02x%02x%02x", int(c.r), int(c.g), int(c.b)) }
 
 // draw makes the icon in one size, as 8 by 8 samples for every pixel.
+// at is the colour of one point of the mark, or of the sky behind it at a
+// height between 0 and 1.
+func (d drawing) at(line []pt, x, y, height float64) rgb {
+	switch {
+	case inside(d.bolt, x, y) || d.dot != nil && inside(d.dot, x, y):
+		return bolt
+	case onLine(line, x, y, d.width):
+		return ink
+	}
+	return rgb{high.r + (low.r-high.r)*height, high.g + (low.g-high.g)*height, high.b + (low.b-high.b)*height}
+}
+
+// panel is the picture on the last page of the setup: the same sky, higher.
+func panel(w, h int) image.Image {
+	const ss = 4
+	line := large.line()
+	mark := .58 * float64(w)
+	left, top := (float64(w)-mark)/2, (float64(h)-mark)*.44
+	img := image.NewNRGBA(image.Rect(0, 0, w, h))
+	for py := range h {
+		for px := range w {
+			var r, g, b float64
+			for i := range ss * ss {
+				x, y := float64(px)+(float64(i%ss)+.5)/ss, float64(py)+(float64(i/ss)+.5)/ss
+				c := large.at(line, (x-left)*100/mark, (y-top)*100/mark, y/float64(h))
+				r, g, b = r+c.r, g+c.g, b+c.b
+			}
+			img.SetNRGBA(px, py, color.NRGBA{uint8(r / (ss * ss)), uint8(g / (ss * ss)), uint8(b / (ss * ss)), 255})
+		}
+	}
+	return img
+}
+
 func draw(size int) image.Image {
 	const ss = 8
 	d := forSize(size)
@@ -144,13 +178,7 @@ func draw(size int) image.Image {
 				}
 				a++
 				mx, my := (x-off)/d.scale, (y-off)/d.scale
-				k := y / 100
-				c := rgb{high.r + (low.r-high.r)*k, high.g + (low.g-high.g)*k, high.b + (low.b-high.b)*k}
-				if inside(d.bolt, mx, my) || d.dot != nil && inside(d.dot, mx, my) {
-					c = bolt
-				} else if onLine(line, mx, my, d.width) {
-					c = ink
-				}
+				c := d.at(line, mx, my, y/100)
 				r, g, b = r+c.r, g+c.g, b+c.b
 			}
 			if a > 0 {
@@ -216,12 +244,24 @@ func main() {
 	must(ico.SaveICO(&b))
 	must(os.WriteFile("build/icon.ico", b.Bytes(), 0o644))
 
-	must(os.MkdirAll("extension/icons", 0o755))
-	for _, s := range []int{16, 32, 48, 128} {
+	picture := func(file string, img image.Image) {
 		b.Reset()
-		must(png.Encode(&b, draw(s)))
-		must(os.WriteFile(filepath.Join("extension/icons", strconv.Itoa(s)+".png"), b.Bytes(), 0o644))
+		must(png.Encode(&b, img))
+		must(os.MkdirAll(filepath.Dir(file), 0o755))
+		must(os.WriteFile(file, b.Bytes(), 0o644))
 	}
+	for _, s := range []int{16, 32, 48, 128} {
+		picture("extension/icons/"+strconv.Itoa(s)+".png", draw(s))
+	}
+	// For scripts/installer.iss, in the sizes of Windows' scales from 100% to 250%.
+	for _, s := range []int{58, 77, 97, 116, 124, 143, 159} {
+		in := s * 3 / 4 // with some air around it, because the setup puts it into the corner
+		img := image.NewNRGBA(image.Rect(0, 0, s, s))
+		at := image.Pt((s-in)/2, (s-in)/2)
+		imagedraw.Draw(img, image.Rectangle{Min: at, Max: at.Add(image.Pt(in, in))}, draw(in), image.Point{}, imagedraw.Src)
+		picture("build/setup/mark-"+strconv.Itoa(s)+".png", img)
+	}
+	picture("build/setup/side.png", panel(430, 824))
 
 	rs := winres.ResourceSet{}
 	must(rs.SetIcon(winres.ID(3), ico))

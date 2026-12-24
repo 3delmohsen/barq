@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"golang.org/x/sys/windows/registry"
 
@@ -31,6 +32,47 @@ func thisProgram() shell.App {
 	return shell.App{Root: "Software", Exe: exe}
 }
 
+type link struct {
+	file, who string // Firefox has another word for who may come in
+	ids       []string
+	browsers  []string
+}
+
+func links() []link {
+	return []link{
+		{hostName + ".json", "allowed_origins", published.origins(), []string{`Google\Chrome`, `Microsoft\Edge`}},
+		{hostName + ".firefox.json", "allowed_extensions", []string{firefoxID}, []string{"Mozilla"}},
+	}
+}
+
+// forgetHost takes back what registerHost did, if it did it for the helper in
+// this folder.
+func forgetHost(dir, app string) error {
+	root := thisProgram().Root
+	var errs error
+	for _, x := range links() {
+		manifest := filepath.Join(dir, x.file)
+		var m struct{ Path string }
+		if b, err := os.ReadFile(manifest); err != nil || json.Unmarshal(b, &m) != nil || !strings.EqualFold(filepath.Dir(m.Path), filepath.Clean(app)) {
+			continue
+		}
+		for _, browser := range x.browsers {
+			key := root + `\` + browser + `\NativeMessagingHosts\` + hostName
+			k, err := registry.OpenKey(registry.CURRENT_USER, key, registry.QUERY_VALUE)
+			if root == "" || err != nil {
+				continue
+			}
+			at, _, _ := k.GetStringValue("")
+			k.Close()
+			if at == manifest {
+				errs = errors.Join(errs, registry.DeleteKey(registry.CURRENT_USER, key))
+			}
+		}
+		errs = errors.Join(errs, os.Remove(manifest))
+	}
+	return errs
+}
+
 // registerHost tells Chrome, Edge and Firefox where the helper is. It runs at
 // every start, so moving the program's folder repairs itself.
 func registerHost(dir string) error {
@@ -47,14 +89,7 @@ func registerHost(dir string) error {
 		root = registryRoot() // test copies leave the registry alone
 	}
 	var errs error
-	for _, x := range []struct {
-		file, who string // Firefox has another word for who may come in
-		ids       []string
-		browsers  []string
-	}{
-		{hostName + ".json", "allowed_origins", published.origins(), []string{`Google\Chrome`, `Microsoft\Edge`}},
-		{hostName + ".firefox.json", "allowed_extensions", []string{firefoxID}, []string{"Mozilla"}},
-	} {
+	for _, x := range links() {
 		manifest := filepath.Join(dir, x.file)
 		b, _ := json.MarshalIndent(map[string]any{
 			"name": hostName, "description": "Barq download manager", "path": host, "type": "stdio", x.who: x.ids,

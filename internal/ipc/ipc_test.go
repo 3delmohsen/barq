@@ -2,6 +2,7 @@ package ipc
 
 import (
 	"encoding/json"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -20,6 +21,9 @@ func TestRoundTrip(t *testing.T) {
 	c, err := Dial()
 	if err != nil {
 		t.Fatal(err)
+	}
+	if pid, err := c.PID(); err != nil || pid != uint32(os.Getpid()) {
+		t.Fatal("somebody else answers:", pid, err)
 	}
 	// Line breaks and long messages must arrive as one answer each.
 	for _, text := range []string{"مرحبا\nسطر ثان", strings.Repeat("x", 1<<20)} {
