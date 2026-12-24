@@ -98,7 +98,7 @@ try {
         $info = [IO.File]::ReadAllText("$dir\update.json") | ConvertFrom-Json
         $data = $info.data | ConvertFrom-Json
         $notes = [regex]::Match([IO.File]::ReadAllText("$root\CHANGELOG.md"), "(?ms)^## $([regex]::Escape($data.version))\b[^\n]*\n(.*?)(?=^## |^Below is |\z)").Groups[1].Value.Trim()
-        [IO.File]::WriteAllText($temp, "$($data.notes.ar)`n`n$notes`n`n**Windows 11, 64 bit:** download ``$($data.file)``, unpack it somewhere permanent and open ``Barq.exe``. Barq reads ``update.json`` by itself, you don't need it.`n`nSHA-256 of ``$($data.file)``: ``$($data.sha256)```n", $utf8)
+        [IO.File]::WriteAllText($temp, "<div dir=""rtl"">`n`n$($data.notes.ar)`n`n</div>`n`n$notes`n`n**Windows 11, 64 bit:** download ``$($data.file)``, unpack it somewhere permanent and open ``Barq.exe``. Barq reads ``update.json`` by itself, you don't need it.`n`nSHA-256 of ``$($data.file)``: ``$($data.sha256)```n", $utf8)
         & $gh release create "v$($data.version)" "$dir\$($data.file)" "$dir\update.json" --repo $repo --target main --title "Barq $($data.version)" --notes-file $temp --latest
         if ($LASTEXITCODE) { throw 'the version could not be published' }
     }
