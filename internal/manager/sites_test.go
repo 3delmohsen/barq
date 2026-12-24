@@ -33,8 +33,19 @@ func TestToolInItsFolder(t *testing.T) { // not parallel: others look there too
 	defer os.RemoveAll(filepath.Dir(folder))
 	defer os.Remove(one)
 	// Two programs of Windows with different versions play yt-dlp.
-	sys := filepath.Join(os.Getenv("SystemRoot"), "System32")
-	low, high := filepath.Join(sys, "where.exe"), filepath.Join(sys, "curl.exe")
+	// Copies, because Windows does not tell every program the true version of
+	// its own files.
+	sys, copies := filepath.Join(os.Getenv("SystemRoot"), "System32"), t.TempDir()
+	low, high := filepath.Join(copies, "where.exe"), filepath.Join(copies, "curl.exe")
+	for _, p := range []string{low, high} {
+		b, err := os.ReadFile(filepath.Join(sys, filepath.Base(p)))
+		if err == nil {
+			err = os.WriteFile(p, b, 0o700)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
 	if fileVersion(low) > fileVersion(high) {
 		low, high = high, low
 	}

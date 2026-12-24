@@ -27,7 +27,7 @@ Barq (برق, Arabic for *lightning*) fetches a file over several connections, c
 
 - **Files.** Splits a file while it downloads: a connection that runs out of work takes half of the largest part that is left. It adds connections only as long as the speed goes up. HTTP, HTTPS and FTP.
 - **Continues.** After a lost connection, a restart, or a link that has expired: give it a fresh link and it goes on from the same place.
-- **Browser.** An extension for Chrome and Edge hands downloads over and puts a button on videos. If Barq doesn't take a file, the browser keeps it.
+- **Browser.** An extension for Chrome and Edge hands downloads over and puts a button on videos: choose the quality in the page and the download starts. If Barq doesn't take a file, the browser keeps it.
 - **Video.** HLS and DASH streams without protection, and YouTube and similar sites with the help of [yt-dlp](https://github.com/yt-dlp/yt-dlp), including playlists.
 - **Torrents.** Magnet links and torrent files. You pick the files inside.
 - **Phone.** Scan a code and follow the list from your phone, on the same network.

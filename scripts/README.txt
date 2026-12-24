@@ -1,4 +1,4 @@
-﻿برق - مدير تنزيلات لويندوز (0.7.0)
+﻿برق - مدير تنزيلات لويندوز (0.8.0)
 English below
 
 التشغيل
@@ -20,7 +20,7 @@ English below
 تبقى القائمة والإعدادات كما هي. ومن 0.4.1 أو أقدم، حدّث الإضافة أيضًا بعلامة التحديث في صفحة الإضافات.
 
 فيديو يوتيوب والمواقع المشابهة
-الصق رابط الفيديو أو قائمة التشغيل في برق، أو اضغط زر برق على الفيديو، ثم اختر الجودة أو الصوت وحده.
+الصق رابط الفيديو أو قائمة التشغيل في برق، ثم اختر الجودة أو الصوت وحده. أو اضغط زر برق على الفيديو واختر الجودة من الصفحة نفسها.
 - الجودات العالية تحتاج إلى ffmpeg على الجهاز، لأن صوتها يصل منفصلًا.
 - كل جودات يوتيوب تحتاج إلى Node.js أو Deno على الجهاز.
 - برق لا يستخدم حسابك في هذه المواقع، فلا ينزّل الفيديو الخاص.
@@ -50,7 +50,7 @@ English below
 نزّل فقط ما يحق لك تنزيله. برق لا ينزّل الفيديو المحمي (DRM) ولا البث المباشر.
 
 
-Barq - a download manager for Windows (0.7.0)
+Barq - a download manager for Windows (0.8.0)
 
 Start
 1. If you installed it with Barq-Setup.exe, it is in the Start menu.
@@ -71,7 +71,7 @@ From an older one: quit Barq from its icon next to the clock and put the new fil
 Your list and settings stay. From 0.4.1 or older, also reload the extension on the extensions page.
 
 YouTube and similar sites
-Paste the link of a video or a playlist, or use Barq's button on the video, then choose a quality or the sound alone.
+Paste the link of a video or a playlist, then choose a quality or the sound alone. Or press Barq's button on the video and choose in the page itself.
 - High qualities need ffmpeg on your PC, because their sound comes separately.
 - All of YouTube's qualities need Node.js or Deno on your PC.
 - Barq doesn't use your account on these sites, so private videos can't be downloaded.

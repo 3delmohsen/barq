@@ -223,10 +223,14 @@ func (t *Task) reopen() (bool, error) {
 	if err == nil {
 		fi, e := f.Stat()
 		if e == nil && t.st.Resumable && fi.Size() == t.st.Size && len(t.st.Segs) > 0 {
-			t.file = f
+			segs := make([]*segment, 0, len(t.st.Segs))
 			for _, s := range t.st.Segs {
-				t.segs = append(t.segs, &segment{start: s.Start, pos: s.Pos, end: s.End})
+				segs = append(segs, &segment{start: s.Start, pos: s.Pos, end: s.End})
 			}
+			t.file = f
+			t.mu.Lock() // the window may be asking for a Snapshot already
+			t.segs = segs
+			t.mu.Unlock()
 			return true, nil
 		}
 		f.Close()
@@ -235,7 +239,9 @@ func (t *Task) reopen() (bool, error) {
 		}
 	}
 	t.cfg.Name = t.st.Name
+	t.mu.Lock()
 	t.st.Started, t.st.Segs = false, nil
+	t.mu.Unlock()
 	return false, nil
 }
 

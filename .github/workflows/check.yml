@@ -36,7 +36,7 @@ jobs:
       - name: Format and vet
         shell: pwsh
         run: |
-          $bad = gofmt -l app.go browser_windows.go debug_dev.go debug_release.go main.go network.go publish.go publish_test.go update.go cmd internal
+          $bad = gofmt -l (Get-ChildItem *.go).Name cmd internal
           if ($bad) { "not formatted with gofmt:"; $bad; exit 1 }
           go vet ./...
       # One package after the other: some of them measure speeds.
@@ -44,3 +44,23 @@ jobs:
         run: go test -p 1 ./...
       - name: The release builds
         run: go build -tags production -trimpath -ldflags="-w -s -H windowsgui" -o Barq.exe .
+  # Two threads that touch the same thing at the same time. It needs a C
+  # compiler, which this machine has, and makes everything several times slower.
+  races:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CGO_ENABLED: '1'
+      BARQ_LOCAL_TORRENTS: '1'
+      BARQ_PHONE_HOST: 127.0.0.1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Race detector
+        shell: pwsh
+        run: |
+          mkdir -Force frontend/dist | Out-Null
+          'x' > frontend/dist/index.html
+          go test -race -p 1 ./...

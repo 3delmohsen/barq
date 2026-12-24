@@ -182,6 +182,8 @@ func TestReasons(t *testing.T) {
 	for note, code := range map[string]engine.Code{
 		"ERROR: [youtube] abc: Private video. Sign in if you've been granted access to this video":                            CodeSignIn,
 		"ERROR: [youtube] abc: Sign in to confirm your age. This video may be inappropriate for some users. Use --cookies":    CodeSignIn,
+		"ERROR: [youtube] abc: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies":          CodeRobot,
+		"ERROR: [x] y: Unable to download JSON metadata: HTTP Error 429: Too Many Requests":                                   CodeRobot,
 		"ERROR: Unsupported URL: https://example.com/":                                                                        CodeNoVideo,
 		"ERROR: [DRM] The requested site is known to use DRM protection.":                                                     engine.CodeProtected,
 		"ERROR: [generic] x: Unable to download webpage: [Errno 11001] getaddrinfo failed (caused by TransportError)":         engine.CodeNetwork,

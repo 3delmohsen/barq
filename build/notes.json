@@ -1,4 +1,8 @@
 {
+  "0.8.0": {
+    "ar": "اضغط زر برق على الفيديو واختر الجودة من الصفحة نفسها، فيبدأ التنزيل دون فتح نافذة برق. ولو ظن الموقع أنك روبوت، يخبرك برق بذلك وتعيد المحاولة بضغطة.",
+    "en": "Press Barq's button on a video and choose the quality right there in the page: the download starts without opening Barq's window. If a site takes you for a robot, Barq says so and you can try again with one click."
+  },
   "0.7.0": {
     "ar": "برق له الآن برنامج تثبيت مثل باقي البرامج: تجده في قائمة ابدأ، وتزيله من إعدادات ويندوز. نسختك تُحدَّث في مكانها، ولا تحتاج إلى تثبيتها من جديد.",
     "en": "Barq now has a setup like other programs: you find it in the Start menu and remove it in Windows' settings. Your copy is updated where it is, you don't have to install it again."

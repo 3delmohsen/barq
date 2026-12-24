@@ -182,6 +182,42 @@ func TestConnectionLimitOnServer(t *testing.T) {
 	}
 }
 
+// The window asks for the progress from the first moment on. Only the race
+// detector sees what is wrong when a continued download is not ready for that.
+func TestAskedWhileItContinues(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	const spans = 2000
+	st := State{URLs: []string{"http://127.0.0.1:1/x"}, Dir: dir, Name: "a.bin", Size: spans * 10, Resumable: true, Started: true}
+	for i := range int64(spans) {
+		st.Segs = append(st.Segs, Span{i * 10, i*10 + 10, i*10 + 10})
+	}
+	if err := os.WriteFile(st.PartPath(), make([]byte, st.Size), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	task, stop, asked := New(Config{State: st, Client: NewClient(nil)}), make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(asked)
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+				if s := task.Snapshot(); s.Downloaded != 0 && s.Downloaded != st.Size {
+					t.Errorf("half a list: %d of %d bytes", s.Downloaded, st.Size)
+					return
+				}
+			}
+		}
+	}()
+	_, err := task.Run(t.Context())
+	close(stop)
+	<-asked
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
 // pauseAt downloads until n bytes are done and returns the saved state.
 func pauseAt(t *testing.T, cfg Config, n int64) State {
 	t.Helper()

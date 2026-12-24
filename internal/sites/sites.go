@@ -25,6 +25,7 @@ import (
 const (
 	CodeNoVideo engine.Code = "no_video"   // nothing to download on this page
 	CodeSignIn  engine.Code = "site_login" // only for people who are signed in there
+	CodeRobot   engine.Code = "site_check" // the site takes us for a robot; later it may not
 	CodeSite    engine.Code = "site"       // the site or yt-dlp says no; the text tells why
 	CodeNoTool  engine.Code = "no_tool"    // yt-dlp.exe is missing
 )
@@ -230,6 +231,7 @@ var (
 		code engine.Code
 	}{
 		{regexp.MustCompile(`(?i)\bDRM\b`), engine.CodeProtected},
+		{regexp.MustCompile(`(?i)not a (ro)?bot|captcha|unusual traffic|too many requests|HTTP Error 429`), CodeRobot},
 		{regexp.MustCompile(`(?i)not started|will begin|premieres? in|offline|livestream|live event`), engine.CodeLive},
 		{regexp.MustCompile(`(?i)unsupported url|no video|no media|there.?s no|no formats|not a video`), CodeNoVideo},
 		{regexp.MustCompile(`(?i)sign in|log ?in|logged|cookies|private|members|registered users|age.restricted|subscri`), CodeSignIn},

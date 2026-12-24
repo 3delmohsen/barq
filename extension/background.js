@@ -306,12 +306,30 @@ async function choices(tab, frame) {
 // The program reads such a page by itself, as somebody who is not signed in.
 const readPage = (url) => call({ type: 'add', url, video: true, size: -1 });
 
-async function pick(tab, url) {
-  if (videoPage(url, await readable())) return readPage(url);
+/** What the program has to know about a video of a tab. */
+async function order(tab, url) {
+  if (videoPage(url, await readable())) return { url, size: -1 };
   const m = (await media(tab.id)).find((x) => x.url === url);
-  if (!m) return { ok: false, error: 'failed' };
+  if (!m) return null;
   const title = (tab.title ?? '').replace(/\s+/g, ' ').trim().slice(0, 120);
-  return call({ type: 'add', url, video: true, title, page: tab.url || m.page, size: -1, headers: { ...(await headersFor(url, m.page)), ...m.headers } });
+  return { url, title, page: tab.url || m.page, size: -1, headers: { ...(await headersFor(url, m.page)), ...m.headers } };
+}
+
+/** Opens a video in the window of the program. */
+async function pick(tab, url) {
+  const o = await order(tab, url);
+  return o ? call({ type: 'add', video: true, ...o }) : { ok: false, error: 'failed' };
+}
+
+/** Finds the qualities of a video, so that one can be chosen in the page. */
+async function look(tab, url) {
+  const o = await order(tab, url);
+  if (!o) return { ok: false, error: 'failed' };
+  const r = await call({ type: 'look', ...o }, 60000); // the program may have to start first
+  // A page with many videos needs the window, and so does a program that is older than this question.
+  if (!r.many && r.error !== 'unknown') return r;
+  const shown = await pick(tab, url);
+  return shown.ok ? { ok: true, opened: true } : shown;
 }
 
 // ---- links -----------------------------------------------------------------
@@ -375,6 +393,8 @@ const answers = {
     const lang = language(app);
     return { t: words(lang), rtl: lang === 'ar', items: (await choices(sender.tab, sender.frameId ? sender.url : sender.tab.url)).map(brief) };
   },
+  look: (m, sender) => look(sender.tab, m.url),
+  take: (m) => call({ type: 'take', url: m.url, token: m.token, choice: m.choice }),
   pick: (m, sender) => pick(sender.tab, m.url),
   async state(m) {
     const tab = await chrome.tabs.get(m.tabId);
@@ -397,7 +417,7 @@ const answers = {
 };
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
   const fromPage = (sender.origin ?? new URL(sender.url).origin) !== self.location.origin; // the button inside a web page
-  if (!Object.hasOwn(answers, m?.type) || (fromPage && m.type !== 'list' && m.type !== 'pick')) return false;
+  if (!Object.hasOwn(answers, m?.type) || (fromPage && !['list', 'look', 'take', 'pick'].includes(m.type))) return false;
   answers[m.type](m, sender).then(reply, () => reply({ ok: false, error: 'failed' }));
   return true;
 });

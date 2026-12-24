@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"maps"
 	"net/url"
 	"os"
 	"os/exec"
@@ -44,6 +45,7 @@ type App struct {
 	mini    *application.WebviewWindow
 	peeking bool                          // the mini window came up by itself and leaves by itself
 	pending map[string]manager.AddRequest // browser requests waiting for an answer
+	offers  map[string]offer              // videos whose qualities a page is showing
 	browser string                        // the browser whose extension has reached us
 	ownCopy string                        // text this program put on the clipboard
 	toOpen  *opened                       // what the program was started with
@@ -617,6 +619,8 @@ type browserMessage struct {
 	Video   bool              `json:"video"`
 	Ask     bool              `json:"ask"`
 	Links   []string          `json:"links"`
+	Token   string            `json:"token"`  // from the answer to "look"
+	Choice  int               `json:"choice"` // which of its qualities
 	Headers map[string]string `json:"headers"`
 }
 
@@ -638,6 +642,16 @@ func (a *App) fromBrowser(raw json.RawMessage) any {
 	reply := map[string]any{"n": b.N, "ok": true}
 	no := func(err error) any {
 		return map[string]any{"n": b.N, "ok": false, "error": codeOf(err)}
+	}
+	added := func(v manager.View, err error) any {
+		if err != nil {
+			return no(err)
+		}
+		if v.ID != "" {
+			a.emit(message{Note: &note{"added", v.ID, v.Name}})
+			a.peek()
+		}
+		return reply
 	}
 	switch b.Type {
 	case "hello":
@@ -667,6 +681,20 @@ func (a *App) fromBrowser(raw json.RawMessage) any {
 		}
 		a.ShowMain()
 		a.emit(message{Many: strings.Join(b.Links, "\n")})
+	case "look":
+		r := manager.AddRequest{URL: b.URL, Page: b.Page, Headers: b.Headers}
+		if b.Title != "" {
+			r.Name = engine.SafeName(b.Title)
+		}
+		found, err := a.look(context.Background(), r)
+		if err != nil {
+			return no(err)
+		}
+		maps.Copy(reply, found)
+	case "take":
+		ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
+		defer cancel()
+		return added(a.take(ctx, b.Token, b.Choice))
 	case "add":
 		r := manager.AddRequest{URL: b.URL, Name: b.Name, Size: b.Size, Page: b.Page, Headers: b.Headers, Mime: b.Mime}
 		ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
@@ -687,14 +715,7 @@ func (a *App) fromBrowser(raw json.RawMessage) any {
 			a.emit(message{Ask: &ask{token, b.URL, r.Name, b.Size, b.Video}})
 			return reply
 		}
-		v, err := a.m.TakeOver(ctx, r)
-		if err != nil {
-			return no(err)
-		}
-		if v.ID != "" {
-			a.emit(message{Note: &note{"added", v.ID, v.Name}})
-			a.peek()
-		}
+		return added(a.m.TakeOver(ctx, r))
 	default:
 		return map[string]any{"n": b.N, "ok": false, "error": "unknown"}
 	}

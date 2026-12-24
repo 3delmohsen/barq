@@ -19,7 +19,7 @@ import (
 	"barq/internal/update"
 )
 
-const version = "0.7.0"
+const version = "0.8.0"
 
 //go:embed all:frontend/dist
 var assets embed.FS
@@ -35,7 +35,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	a := &App{dir: dir, pending: map[string]manager.AddRequest{}, notes: notifications.New()}
+	a := &App{dir: dir, pending: map[string]manager.AddRequest{}, offers: map[string]offer{}, notes: notifications.New()}
 	if b, err := os.ReadFile(a.browserFile()); err == nil {
 		a.browser = string(b)
 	}

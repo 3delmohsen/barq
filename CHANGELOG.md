@@ -2,6 +2,12 @@
 
 The newest version is on top. In Barq, the new things of a version are also shown before you install it.
 
+## 0.8.0, 24 December 2026
+
+- The button on a video shows its qualities right there in the page. Choose one and the download starts, without opening the window of Barq. "More options in Barq" is still the way to the window. A page with many videos, like a playlist, opens the window as before.
+- When a site takes Barq for a robot, Barq says so and offers to try again. It used to say that the video is only for people who are signed in.
+- Fixed: for a moment, a download that continues after a pause could show a wrong progress.
+
 ## 0.7.0, 24 December 2026
 
 - `Barq-Setup.exe` installs Barq, in Arabic or English and without an administrator. It puts Barq into the Start menu and into Windows' list of installed programs. The ZIP file is still there for those who don't want to install anything.

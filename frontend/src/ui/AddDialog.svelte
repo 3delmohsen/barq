@@ -174,6 +174,7 @@
           <LoginForm {link} wrong={asked} bind:user onsaved={() => { asked = true; void look(); }} />
         {:else if failed}
           <span class="bad">{failed === 'link_expired' ? t('refused') : errorText(failed)}</span>
+          {#if ['site_check', 'site', 'network'].includes(failed)}<button class="text" onclick={() => look()}>{t('retry')}</button>{/if}
         {:else if !info}
           <span class="wait">{magnet ? t('askingTorrent') : page ? t('probingPage') : t('probing')}</span>
         {:else if list}
