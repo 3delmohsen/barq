@@ -1,0 +1,5 @@
+* text=auto eol=lf
+scripts/README.txt -text
+*.png binary
+*.ico binary
+*.syso binary

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barq: a fast, free download manager for Windows</title>
+<meta name="description" content="Fetches a file over several connections, continues it after an interruption, and takes videos and torrents from your browser. Open source, no ads.">
+<meta property="og:title" content="Barq: a download manager for Windows">
+<meta property="og:description" content="Fast, free and open source, without ads.">
+<meta property="og:image" content="https://3delmohsen.github.io/barq/images/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="ar" href="./">
+<link rel="stylesheet" href="style.css">
+<script src="race.js" type="module"></script>
+</head>
+<body>
+<header>
+  <a class="logo" href="en.html"><img src="images/logo-en.svg" alt="Barq" width="126" height="44"></a>
+  <nav>
+    <a href="#start">Install</a>
+    <a href="https://github.com/3delmohsen/barq">Source</a>
+    <a href="./" lang="ar" hreflang="ar">العربية</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <h1>A fast, free download manager for Windows</h1>
+  <p>It fetches a file over several connections, continues it after an interruption, and takes videos and torrents from your browser. Open source, no ads.</p>
+  <div class="tray"><img src="images/en-window.png" width="1160" height="700" alt="Barq's window with three files downloading at the same time; the bar under each file shows its parts"></div>
+  <a class="get" href="https://github.com/3delmohsen/barq/releases/latest/download/Barq-windows-x64.zip">Download Barq</a>
+  <p class="small">A <span class="num">35 MB</span> ZIP file for Windows 11. Unpack it and open it, there is no installer.</p>
+</section>
+
+<section class="race" data-unit="s">
+  <div>
+    <h2>When it really is faster</h2>
+    <p>Many servers limit the speed of each connection. Barq then opens more of them, and takes a part of the file from each.</p>
+    <p>If one connection already fills your line, Barq won't make it faster, and neither can any other program.</p>
+  </div>
+  <div>
+    <div class="lane" data-seconds="20.1" data-parts="1"><h3>One connection</h3><span class="num">20.1 s</span><div class="bar"></div></div>
+    <div class="lane many" data-seconds="2.3" data-parts="16"><h3>Barq</h3><span class="num">2.3 s</span><div class="bar"></div></div>
+    <button class="again" type="button">Race again</button>
+    <p>A real measurement: a <span class="num">100 MB</span> file from a test server on the same PC that gives each connection <span class="num">5 MB/s</span>.</p>
+  </div>
+</section>
+
+<section class="day">
+  <div class="scene">
+    <div>
+      <h2>Straight from the browser</h2>
+      <p>An extension for Chrome and Edge hands downloads to Barq and puts a button on videos, so you can choose the quality. Want a site left alone? Exclude it with one click.</p>
+    </div>
+    <img src="images/en-video.png" width="1280" height="800" loading="lazy" alt="A video on a web page with the Download video button and a list of qualities">
+  </div>
+  <div class="scene phone">
+    <img src="images/en-phone.png" width="390" height="640" loading="lazy" alt="Barq's page on a phone with the list of downloads and a field for a link">
+    <div>
+      <h2>Follow it on your phone</h2>
+      <p>Scan a code with the camera and your list is on your phone. Add a link from the sofa and the PC downloads it. It works on your home network only, and is off until you turn it on.</p>
+    </div>
+  </div>
+  <div class="more">
+    <h2>It also does this</h2>
+    <dl>
+      <div><dt>Torrents</dt><dd>Magnet links and torrent files. Pick only the files you want.</dd></div>
+      <div><dt>Video sites</dt><dd>Every quality or the sound alone, and playlists, with the help of yt-dlp, which is included.</dd></div>
+      <div><dt>Schedules and limits</dt><dd>Download at night, or at a speed that leaves room for others, and shut the PC down when it's done.</dd></div>
+      <div><dt>Links that expire</dt><dd>When a link stops working, give Barq a fresh one and it goes on from the same place.</dd></div>
+      <div><dt>Whole sites</dt><dd>Collects files of the types you name from the pages of a site, then lets you choose.</dd></div>
+      <div><dt>Company networks</dt><dd>Proxies, PAC files, and sign-in with a name and password, which are stored encrypted.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="start" id="start">
+  <div>
+    <h2>Install</h2>
+    <ol>
+      <li><b>Unpack the file somewhere permanent.</b> Barq runs from its folder, without an installer.</li>
+      <li><b>Open Barq.exe.</b> Paste a link with <span class="num">Ctrl V</span> and it starts.</li>
+      <li><b>Connect your browser.</b> The Browser page in Barq's settings shows the steps.</li>
+    </ol>
+  </div>
+  <aside>
+    <h3>The first warning from Windows</h3>
+    <p>Barq has no paid signing certificate, so Windows may say that it doesn't know the publisher. Choose More info, then Run anyway, or build it yourself from the source.</p>
+    <h3>Joining needs ffmpeg</h3>
+    <p>Videos that come with separate sound, which includes the high qualities, need ffmpeg on your PC.</p>
+  </aside>
+</section>
+</main>
+
+<footer>
+  <a href="https://github.com/3delmohsen/barq">Source on GitHub</a>
+  <a href="https://github.com/3delmohsen/barq/issues/new/choose">Report a problem</a>
+  <a href="privacy.html">Privacy</a>
+  <a href="https://github.com/3delmohsen/barq/blob/HEAD/LICENSE">GPL-3.0 license</a>
+  <p>Download only what you have the right to download. Barq doesn't download protected (DRM) video.</p>
+</footer>
+</body>
+</html>

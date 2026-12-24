@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Barq</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <img src="icons/48.png" width="24" height="24" alt="" />
+      <p id="state"></p>
+      <button id="open" class="btn"></button>
+    </header>
+    <section id="videos">
+      <h2></h2>
+      <div id="list"></div>
+      <p id="none"></p>
+    </section>
+    <button id="links" class="row"><span></span><b></b></button>
+    <label class="row"><span id="catch"></span><input id="all" type="checkbox" role="switch" /></label>
+    <label class="row" id="siteRow"><span id="here"></span><input id="site" type="checkbox" role="switch" /></label>
+    <p id="error" role="alert" hidden></p>
+    <script src="popup.js" type="module"></script>
+  </body>
+</html>

@@ -1,0 +1,41 @@
+name: مشكلة / Problem
+description: شيء لا يعمل كما يجب / Something doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        اكتب بالعربية أو الإنجليزية. ما تكتبه هنا يراه الجميع، فاحذف منه الروابط الخاصة وكلمات المرور.
+        Write in Arabic or English. Everybody can read this, so leave out private links and passwords.
+  - type: textarea
+    id: what
+    attributes:
+      label: ماذا حدث؟ / What happened?
+      description: ماذا فعلت، وماذا كنت تتوقع، وماذا حدث. / What you did, what you expected, and what happened.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: إصدار برق / Barq version
+      description: الإعدادات، عن برق / Settings, About Barq
+      placeholder: 0.6.0
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: أين؟ / Where?
+      options:
+        - ملف عادي / An ordinary file
+        - فيديو أو يوتيوب / Video or YouTube
+        - تورنت / Torrent
+        - إضافة المتصفح / Browser extension
+        - شيء آخر / Something else
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: ويندوز والمتصفح / Windows and browser
+      placeholder: Windows 11, Chrome 159

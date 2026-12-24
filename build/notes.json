@@ -1,0 +1,10 @@
+{
+  "0.6.0": {
+    "ar": "شكل جديد لبرق: لوجو واسم مرسومان، في البرنامج وإضافة المتصفح وصفحة الموبايل. وصفحة «عن برق» فيها روابط الكود والإبلاغ عن المشاكل.",
+    "en": "A new look: Barq has its own drawn logo and name, in the program, the browser extension and on the phone. About Barq now links to the source code and to where you can report a problem."
+  },
+  "0.5.0": {
+    "ar": "برق يبلغك بالإصدار الجديد ويثبته بضغطة. دعم فايرفوكس. دخول شبكات الشركات بطريقة Negotiate.",
+    "en": "Barq tells you about new versions and installs them with one click. Support for Firefox. Company networks that sign in with Negotiate."
+  }
+}

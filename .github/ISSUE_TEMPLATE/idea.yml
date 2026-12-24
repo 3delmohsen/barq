@@ -1,0 +1,11 @@
+name: فكرة / Idea
+description: شيء تتمنى أن يفعله برق / Something you wish Barq did
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: ما الذي تحاول أن تفعله؟ / What are you trying to do?
+      description: احكِ الموقف قبل الحل. / Describe the situation before the solution.
+    validations:
+      required: true

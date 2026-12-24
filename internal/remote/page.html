@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Barq</title>
+<style>
+  /* The same night-sky slate and lightning yellow as the program itself. */
+  :root { --sky: #1b2230; --well: #151b27; --seam: rgb(176 198 236 / .11); --ink: #e9edf5; --ink-2: #b1bbcd; --ink-3: #8a96ac; --bolt: #ffc940; --on: #2a1f00; --calm: #6fcba9; --ember: #f58a78; }
+  @media (prefers-color-scheme: light) { :root { --sky: #e8ecf2; --well: #dce2eb; --seam: rgb(27 45 84 / .12); --ink: #1b2333; --ink-2: #414d64; --ink-3: #58657d; --bolt: #f5b81c; --calm: #18795a; --ember: #b8402a; } }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--sky); color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; padding: env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom)); }
+  button, input { font: inherit; color: inherit; border: 0; }
+  button { background: none; min-height: 44px; min-width: 44px; border-radius: 8px; }
+  button:active { background: var(--seam); }
+  :focus-visible { outline: 2px solid var(--bolt); outline-offset: 2px; }
+  header { position: sticky; top: 0; background: var(--sky); padding: 14px 16px 12px; border-block-end: 1px solid var(--seam); }
+  .top { display: flex; align-items: center; justify-content: space-between; margin-block-end: 12px; }
+  h1 { font-size: 17px; display: flex; gap: 8px; align-items: center; }
+  .speed { font: 600 26px/1 Bahnschrift, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; direction: ltr; }
+  .speed small { font-size: 13px; color: var(--ink-3); font-weight: 400; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border-radius: 8px; background: var(--well); border: 1px solid var(--seam); direction: ltr; }
+  input:placeholder-shown { direction: inherit; }
+  form button { background: var(--bolt); color: var(--on); font-weight: 600; padding: 0 18px; }
+  form button:active { background: var(--bolt); filter: brightness(.92); }
+  .all { display: flex; gap: 4px; padding: 6px 8px 0; color: var(--ink-2); }
+  .all button { padding: 0 12px; }
+  ul { list-style: none; padding: 4px 16px; }
+  li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 4px; padding: 10px 0; border-block-end: 1px solid var(--seam); }
+  bdi { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Names in the other script still start at the same edge. */
+  [dir="rtl"] bdi { text-align: right; }
+  [dir="ltr"] bdi { text-align: left; }
+  .sub { color: var(--ink-3); font-size: 13px; display: flex; flex-wrap: wrap; column-gap: 12px; }
+  .num { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+  .bar { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--well); overflow: hidden; margin-block-start: 8px; }
+  .bar i { display: block; height: 100%; background: var(--ink-3); }
+  .running .bar i { background: var(--bolt); }
+  .failed .sub { color: var(--ember); }
+  .done .sub { color: var(--calm); }
+  li svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+  li button { color: var(--ink-2); }
+  .say { padding: 40px 24px; text-align: center; color: var(--ink-2); }
+  .note { padding: 8px 16px 0; min-height: 30px; color: var(--ink-2); font-size: 14px; }
+  .note.bad { color: var(--ember); }
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1><svg width="26" height="26" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#46577a"/><stop offset="1" stop-color="#252e42"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="23" fill="url(#sky)"/><g transform="translate(8 8) scale(0.84)"><path fill="#ffc940" d="M66 0L22 45L46 45L35 75L80 30L56 30Z"/><path fill="none" stroke="#e9edf5" stroke-width="14.5" d="M9 50V68Q9 91 32 91H68Q91 91 91 68V43"/></g></svg><span id="brand"></span></h1><div class="speed" id="speed"></div></div>
+  <form id="form"><input id="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="go"></button></form>
+</header>
+<p class="note" id="note" role="status"></p>
+<div class="all"><button id="pauseAll"></button><button id="resumeAll"></button></div>
+<ul id="list"></ul>
+<p class="say" id="say" hidden></p>
+<script>
+const T = {
+  ar: { brand: 'برق', url: 'الصق رابط الملف', go: 'تنزيل', pauseAll: 'إيقاف الكل', resumeAll: 'استكمال الكل', none: 'لا توجد تنزيلات. الصق رابطًا وسيبدأ على الكمبيوتر.', added: 'بدأ على الكمبيوتر', bad: 'هذا ليس رابط تنزيل صحيحًا', key: 'هذا الرابط لم يعد صالحًا. امسح الرمز من إعدادات برق مرة أخرى.', off: 'الكمبيوتر لا يرد. تأكد أن برق يعمل وأنكما على الشبكة نفسها.', queued: 'في الانتظار', waiting: 'سيعيد المحاولة', paused: 'متوقف مؤقتًا', done: 'اكتمل', failed: 'يحتاج إليك على الكمبيوتر', running: 'يتصل', pause: 'إيقاف مؤقت', resume: 'استكمال', remove: 'حذف من القائمة', sure: 'حذف هذا التنزيل من القائمة؟' },
+  en: { brand: 'Barq', url: 'Paste a file link', go: 'Download', pauseAll: 'Pause all', resumeAll: 'Resume all', none: 'No downloads. Paste a link and it starts on the PC.', added: 'Started on the PC', bad: 'This is not a valid download link', key: 'This link no longer works. Scan the code in Barq\'s settings again.', off: 'The PC does not answer. Check that Barq is running and that both are on the same network.', queued: 'Waiting', waiting: 'Will try again', paused: 'Paused', done: 'Finished', failed: 'Needs you at the PC', running: 'Connecting', pause: 'Pause', resume: 'Resume', remove: 'Remove from list', sure: 'Remove this download from the list?' },
+};
+const $ = (id) => document.getElementById(id);
+const store = { get: () => { try { return localStorage.getItem('key'); } catch { return null; } }, set: (v) => { try { localStorage.setItem('key', v); } catch { /* private mode */ } } };
+// The key arrives after "#", which a browser never sends anywhere.
+let key = new URLSearchParams(location.hash.slice(1)).get('k') || '';
+if (key) { store.set(key); history.replaceState(null, '', '/'); } else key = store.get() || '';
+addEventListener('hashchange', () => location.reload()); // a new code was scanned
+let lang = 'ar', t = T.ar, items = [], rows = new Map(), hold = 0;
+
+function speak(l) {
+  lang = l === 'en' ? 'en' : 'ar'; t = T[lang];
+  document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  $('brand').textContent = t.brand; $('url').placeholder = t.url; $('url').setAttribute('aria-label', t.url); $('go').textContent = t.go; $('pauseAll').textContent = t.pauseAll; $('resumeAll').textContent = t.resumeAll;
+}
+function size(n) {
+  const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0;
+  while (n >= 1024 && i < 4) { n /= 1024; i++; }
+  return (i > 1 && n < 100 ? n.toFixed(1) : Math.round(n)) + ' ' + u[i];
+}
+function note(text, bad) { $('note').textContent = text; $('note').className = bad ? 'note bad' : 'note'; clearTimeout(hold); if (!bad) hold = setTimeout(() => { $('note').textContent = ''; }, 4000); }
+async function call(path, body) {
+  const r = await fetch('/api/' + path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + key }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(8000) });
+  if (r.status === 401 || r.status === 403) throw new Error('key');
+  return r.json();
+}
+const ICON = { pause: 'M7 4.5v11M13 4.5v11', resume: 'M7 4.2v11.6l8.5-5.8z', remove: 'M5 5l10 10M15 5L5 15' };
+function button(kind, id) {
+  const b = document.createElement('button');
+  b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="' + ICON[kind] + '"/></svg>';
+  b.title = t[kind]; b.setAttribute('aria-label', t[kind]);
+  b.onclick = () => { if (kind !== 'remove' || confirm(t.sure)) act(kind, id); };
+  return b;
+}
+function row(i) {
+  let r = rows.get(i.id);
+  if (!r) {
+    const li = document.createElement('li');
+    r = { li, main: document.createElement('div'), name: document.createElement('bdi'), sub: document.createElement('div'), tools: document.createElement('span'), end: document.createElement('span'), bar: document.createElement('div'), fill: document.createElement('i'), kind: '' };
+    r.sub.className = 'sub'; r.bar.className = 'bar'; r.bar.append(r.fill); r.main.append(r.name, r.sub); li.append(r.main, r.tools, r.end, r.bar);
+    rows.set(i.id, r);
+  }
+  r.li.className = i.status;
+  r.name.textContent = i.name;
+  const part = i.size > 0 ? size(i.bytes) + ' / ' + size(i.size) : i.bytes > 0 ? size(i.bytes) : '';
+  r.sub.replaceChildren();
+  const num = (s) => { const e = document.createElement('span'); e.className = 'num'; e.textContent = s; r.sub.append(e); };
+  if (i.status === 'running') { if (part) num(part); else r.sub.append(t.running); if (i.speed) num(size(i.speed) + '/s'); }
+  else if (i.status === 'done') { r.sub.append(t.done); num(size(i.size)); } else r.sub.append(t[i.status] || '');
+  r.bar.hidden = i.status === 'done' || !(i.size > 0);
+  r.fill.style.width = i.size > 0 ? Math.min(100, i.bytes * 100 / i.size) + '%' : '0';
+  const kind = lang + (i.status === 'done' ? '' : ['running', 'queued', 'waiting'].includes(i.status) ? 'pause' : 'resume');
+  if (r.kind !== kind) { r.kind = kind; r.tools.replaceChildren(...(kind.length > 2 ? [button(kind.slice(2), i.id)] : [])); r.end.replaceChildren(button('remove', i.id)); }
+  return r.li;
+}
+function draw() {
+  const rank = { running: 0, failed: 1, waiting: 2, queued: 3, paused: 4, done: 5 };
+  const list = items.slice().sort((a, b) => rank[a.status] - rank[b.status]).slice(0, 100);
+  const ids = new Set(list.map((i) => i.id));
+  for (const [id, r] of rows) if (!ids.has(id)) { r.li.remove(); rows.delete(id); }
+  list.forEach((i, n) => { const li = row(i); if ($('list').children[n] !== li) $('list').insertBefore(li, $('list').children[n] || null); });
+  const v = items.reduce((n, i) => n + (i.speed || 0), 0);
+  const [a, b] = size(v).split(' ');
+  $('speed').replaceChildren(a + ' ', Object.assign(document.createElement('small'), { textContent: b + '/s' }));
+  $('say').hidden = items.length > 0; $('say').textContent = t.none;
+}
+let lost = false;
+async function refresh() {
+  try {
+    const r = await call('list');
+    if (r.lang !== lang || !$('go').textContent) speak(r.lang);
+    items = r.items; draw();
+    if (lost) { lost = false; note(''); }
+  } catch (e) { lost = true; note(e.message === 'key' ? t.key : t.off, true); if (e.message === 'key') return false; }
+  return true;
+}
+async function act(action, id) { try { await call('act', { action, id }); await refresh(); } catch { note(t.off, true); } }
+$('pauseAll').onclick = () => act('pause', ''); $('resumeAll').onclick = () => act('resume', '');
+$('form').onsubmit = async (e) => {
+  e.preventDefault();
+  const url = $('url').value.trim(); if (!url) return;
+  try { const r = await call('add', { url }); if (r.ok) { $('url').value = ''; $('url').blur(); note(t.added); await refresh(); } else note(t.bad, true); } catch { note(t.off, true); }
+};
+speak((navigator.language || 'ar').startsWith('en') ? 'en' : 'ar');
+(async function loop() { if (document.hidden || await refresh()) setTimeout(loop, 1000); })();
+</script>
+</body>
+</html>

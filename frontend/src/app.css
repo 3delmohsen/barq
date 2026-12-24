@@ -1,0 +1,116 @@
+/* The world of this product is an evening storm: slate sky, wet cloud, rain,
+   and one single light - the bolt. Amber is only ever used for movement and
+   for the one main action. */
+:root {
+  --sky: #1b2230;
+  --cloud: #222b3b;
+  --cloud-high: #2a3447;
+  --well: #151b27;
+  --ink: #e9edf5;
+  --ink-2: #b1bbcd;
+  --ink-3: #8a96ac;
+  --ink-4: #5d6880;
+  --seam: rgb(176 198 236 / 0.09);
+  --seam-strong: rgb(176 198 236 / 0.18);
+  --hover: rgb(176 198 236 / 0.06);
+  --press: rgb(176 198 236 / 0.11);
+  --bolt: #ffc940;
+  --bolt-dim: #a88736;
+  --bolt-text: #ffd36a;
+  --on-bolt: #2a1f00;
+  --rain: #6c80a4;
+  --calm: #6fcba9;
+  --ember: #f58a78;
+  --ember-well: rgb(245 138 120 / 0.1);
+  --lift: 0 18px 50px rgb(6 9 16 / 0.5);
+  --veil: rgb(12 16 25 / 0.55);
+  color-scheme: dark;
+  --text: 'Segoe UI Variable Text', 'Segoe UI', Tahoma, sans-serif;
+  --dial: Bahnschrift, 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
+  --r1: 6px;
+  --r2: 10px;
+  --r3: 14px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+:root[data-theme='light'] {
+  --sky: #e8ecf2;
+  --cloud: #f3f5f9;
+  --cloud-high: #fcfdfe;
+  --well: #dce2eb;
+  --ink: #1b2333;
+  --ink-2: #414d64;
+  --ink-3: #58657d;
+  --ink-4: #8d98ac;
+  --seam: rgb(27 45 84 / 0.1);
+  --seam-strong: rgb(27 45 84 / 0.2);
+  --hover: rgb(27 45 84 / 0.045);
+  --press: rgb(27 45 84 / 0.09);
+  --bolt: #f5b81c;
+  --bolt-dim: #d9b25a;
+  --bolt-text: #7d5500;
+  --rain: #8ba0c4;
+  --calm: #18795a;
+  --ember: #b8402a;
+  --ember-well: rgb(184 64 42 / 0.08);
+  --lift: 0 18px 50px rgb(27 45 84 / 0.2);
+  --veil: rgb(40 54 84 / 0.28);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body, #app { height: 100%; }
+body {
+  background: var(--sky);
+  color: var(--ink);
+  font: 400 13.5px/1.5 var(--text);
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: default; }
+button:disabled { opacity: 0.45; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--bolt); outline-offset: 1px; }
+input, textarea { user-select: text; }
+::placeholder { color: var(--ink-3); opacity: 1; }
+::selection { background: rgb(255 201 64 / 0.3); }
+::-webkit-scrollbar { width: 12px; }
+::-webkit-scrollbar-thumb { background: var(--seam-strong); border: 4px solid transparent; background-clip: padding-box; border-radius: 9px; }
+
+.dial { font-family: var(--dial); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+
+.field {
+  width: 100%;
+  background: var(--well);
+  border: 1px solid var(--seam);
+  border-radius: var(--r1);
+  padding: 7px 10px;
+  transition: border-color 0.12s;
+}
+.field:hover { border-color: var(--seam-strong); }
+.field:focus { border-color: var(--bolt); outline: none; }
+.field[dir='ltr'] { text-align: left; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 34px; padding: 0 14px; border-radius: var(--r1);
+  border: 1px solid var(--seam-strong); color: var(--ink); white-space: nowrap;
+  transition: background 0.12s;
+}
+.btn:hover:not(:disabled) { background: var(--hover); }
+.btn:active:not(:disabled) { background: var(--press); }
+.btn.main { background: var(--bolt); border-color: transparent; color: #2a1f00; font-weight: 600; }
+.btn.main:hover:not(:disabled) { background: color-mix(in srgb, var(--bolt) 88%, white); }
+.btn.main:active:not(:disabled) { background: color-mix(in srgb, var(--bolt) 90%, black); }
+.btn.quiet { border-color: transparent; color: var(--ink-2); }
+
+.tool {
+  display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none;
+  border-radius: var(--r1); color: var(--ink-2); transition: background 0.12s, color 0.12s;
+}
+.tool:hover:not(:disabled) { background: var(--press); color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

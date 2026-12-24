@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: مشكلة أمنية / A security problem
+    url: https://github.com/3delmohsen/barq/security/advisories/new
+    about: أبلغ عنها هنا، ولا يراها إلا القائمون على برق. / Report it here. Only the maintainers of Barq see it.

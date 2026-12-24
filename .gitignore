@@ -1,0 +1,12 @@
+/dist/
+/frontend/node_modules/
+/frontend/dist/
+*.exe~
+
+# only on the maintainer's computer
+/.claude/
+/backup/
+/store/
+/PLAN.md
+/brand/options.png
+publish-key*.txt
